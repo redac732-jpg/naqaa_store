@@ -151,3 +151,178 @@ class _StoreScreenState extends State<StoreScreen> {
               ],
             ),
           ),
+        // 🛍️ شبكة عرض المنتجات والباكات
+        Expanded(
+          child: widget.isLoading
+              ? const Center(child: CircularProgressIndicator(color: kTealPrimary))
+              : items.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.storefront_outlined, size: 46, color: kTextMuted),
+                          const SizedBox(height: 10),
+                          Text(tr(widget.lang, 'no_products'),
+                              style: const TextStyle(color: kTextMuted, fontSize: 14)),
+                        ],
+                      ),
+                    )
+                  : RefreshIndicator(
+                      color: kTealPrimary,
+                      onRefresh: () async => widget.onRefresh(),
+                      child: GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          childAspectRatio: 0.68,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                        ),
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final p = items[index];
+                          final name = p['name_${widget.lang}'] ?? p['name_ar'] ?? '';
+                          final desc = p['desc_${widget.lang}'] ?? p['desc_ar'] ?? '';
+                          final badge = (p['badge_text'] ?? '').toString().trim();
+                          final oldPrice = p['old_price'];
+                          final imgUrl = '$kBaseUrl/${p['image_url']}';
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: kBorderColor),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // صورة المنتج + الشارة
+                                Expanded(
+                                  child: Stack(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
+                                        child: Image.network(
+                                          imgUrl,
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => Container(
+                                            color: kBgLight,
+                                            child: const Center(
+                                              child: Icon(Icons.image_not_supported_outlined, color: kTextMuted),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      if (badge.isNotEmpty)
+                                        Positioned(
+                                          top: 6,
+                                          right: 6,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: kGoldAccent,
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              badge,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+
+                                // تفاصيل المنتج والسعر
+                                Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13.5,
+                                          color: kTextDark,
+                                        ),
+                                      ),
+                                      if (desc.isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          desc,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 11, color: kTextMuted),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${p['price']} DH',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 14,
+                                              color: kTealPrimary,
+                                            ),
+                                          ),
+                                          if (oldPrice != null && oldPrice.toString().isNotEmpty) ...[
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                '$oldPrice DH',
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color: kTextMuted,
+                                                  decoration: TextDecoration.lineThrough,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      SizedBox(
+                                        width: double.infinity,
+                                        height: 32,
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: kTealPrimary,
+                                            foregroundColor: Colors.white,
+                                            elevation: 0,
+                                            padding: EdgeInsets.zero,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(7),
+                                            ),
+                                          ),
+                                          onPressed: () => widget.onAddToCart(p),
+                                          child: Text(
+                                            tr(widget.lang, 'add_to_cart'),
+                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+        ),
+      ],
+    );
+  }
+}
