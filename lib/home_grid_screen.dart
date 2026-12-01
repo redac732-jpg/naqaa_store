@@ -23,7 +23,6 @@ class HomeGridScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 🎁 البانر الرئيسي المتدرج (بنفس شكل الصورة الثانية)
           Container(
             height: 165,
             padding: const EdgeInsets.all(16),
@@ -47,7 +46,7 @@ class HomeGridScreen extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
@@ -93,10 +92,7 @@ class HomeGridScreen extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(height: 18),
-
-          // 🏷️ عنوان "الأقسام"
           Text(
             tr(lang, 'sections'),
             style: const TextStyle(
@@ -106,8 +102,6 @@ class HomeGridScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-
-          // 🗂️ شبكة الأقسام (3 أعمدة × 2 صفوف بنفس الشكل المطلوب)
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
