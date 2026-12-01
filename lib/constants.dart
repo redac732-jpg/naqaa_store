@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-// 🎨 لوحة ألوان المتجر (الفيروزي المنعش + الذهبي الدافئ)
+// 🎨 لوحة الألوان المعتمدة (الفيروزي المنعش + الذهبي الدافئ)
 const Color kTealPrimary = Color(0xFF0D9488);
+const Color kTealDark = Color(0xFF0F766E);
 const Color kGoldAccent = Color(0xFFD97706);
 const Color kBgLight = Color(0xFFF8FAFC);
 const Color kBorderColor = Color(0xFFE2E8F0);
@@ -25,30 +26,63 @@ const List<String> kRabatNeighborhoods = [
   'العكاري (Akkari)',
   'المحيط (Océan)',
   'الليمون (Les Orangers)',
-  'أبي رقراق / اليوسفية (Youssoufia)',
+  'اليوسفية (Youssoufia)',
   'حي الفتح (Hay El Fath)',
   'حي آخر بالرباط',
 ];
+
+// 🗂️ الأقسام الستة للشاشة الرئيسية (شبكة 3×2)
+const List<Map<String, dynamic>> kMainCategories = [
+  {'key': 'bulk', 'ar': 'مواد العبار', 'fr': 'Vrac', 'icon': Icons.inventory_2_outlined},
+  {'key': 'cleaning', 'ar': 'تنظيف المنزل', 'fr': 'Nettoyage', 'icon': Icons.cleaning_services_outlined},
+  {'key': 'packs', 'ar': 'باكات اقتصادية', 'fr': 'Packs Éco', 'icon': Icons.card_giftcard_outlined},
+  {'key': 'fresheners', 'ar': 'معطرات الجو', 'fr': 'Désodorisants', 'icon': Icons.air_outlined},
+  {'key': 'care', 'ar': 'العناية بالشعر والجسم', 'fr': 'Soins Corps & Cheveux', 'icon': Icons.spa_outlined},
+  {'key': 'laundry', 'ar': 'غسيل الملابس', 'fr': 'Lessive', 'icon': Icons.local_laundry_service_outlined},
+];
+
+// 🏷️ التصنيفات الفرعية داخل كل قسم
+const Map<String, List<Map<String, String>>> kSubCategories = {
+  'laundry': [
+    {'key': 'all', 'ar': 'الكل', 'fr': 'Tout'},
+    {'key': 'powder', 'ar': 'مسحوق الغسيل', 'fr': 'Poudre'},
+    {'key': 'liquid', 'ar': 'سائل الغسيل', 'fr': 'Liquide'},
+    {'key': 'softener', 'ar': 'منعم الملابس', 'fr': 'Adoucissant'},
+  ],
+  'cleaning': [
+    {'key': 'all', 'ar': 'الكل', 'fr': 'Tout'},
+    {'key': 'floor', 'ar': 'منظف الأرضيات', 'fr': 'Sol'},
+    {'key': 'dishes', 'ar': 'سائل الأواني', 'fr': 'Vaisselle'},
+    {'key': 'bleach', 'ar': 'ماء جافيل', 'fr': 'Javel'},
+  ],
+  'care': [
+    {'key': 'all', 'ar': 'الكل', 'fr': 'Tout'},
+    {'key': 'shampoo', 'ar': 'الشامبو', 'fr': 'Shampoing'},
+    {'key': 'body', 'ar': 'العناية بالجسم', 'fr': 'Corps'},
+    {'key': 'oils', 'ar': 'زيوت وسيروم', 'fr': 'Huiles'},
+  ],
+};
+
+// 🏭 الماركات للفلترة السريعة
+const List<String> kBrandsList = ['Tide', 'OMO', 'Ariel', 'Lenor', 'Skip', 'Mio', 'Ace'];
 
 String tr(String lang, String key) {
   const dict = {
     'ar': {
       'store_name': 'نقاء ستور',
-      'tab_store': 'المتجر',
-      'tab_packs': 'الباكات',
+      'sections': 'الأقسام',
+      'brands': 'الماركات',
+      'offers': 'العروض',
+      'tab_home': 'الرئيسية',
+      'tab_offers': 'العروض',
       'tab_cart': 'السلة',
       'tab_orders': 'طلباتي',
-      'search_hint': 'ابحث عن منتج، شامبو، أو باك...',
-      'cat_all': 'الكل',
-      'cat_packs': '🎁 الباكات',
-      'cat_cleaning': '🧼 التنظيف',
-      'cat_hair': '🧴 الشعر',
-      'cat_body': '✨ الجسم',
-      'add_to_cart': '+ أضف للسلة',
+      'tab_contact': 'تواصل معنا',
+      'banner_tag': 'توصيل - بالرباط',
+      'banner_title': 'توصيل مجاني\nباكات اقتصادية\nبأثمنة الجملة',
+      'unit_price': 'ثمن الوحدة / الكيلو',
+      'no_products': 'لا توجد منتجات متاحة حالياً',
       'added_msg': 'تمت الإضافة إلى السلة',
-      'instead_of': 'بدل',
-      'no_products': 'لا توجد منتجات في هذا القسم حالياً',
-      'cart_title': 'سلة المشتريات',
       'empty_cart': 'سلتك فارغة حالياً',
       'total': 'المجموع الكلي',
       'free_delivery_note': '🚚 التوصيل مجاني 100% داخل الرباط • الدفع عند الاستلام',
@@ -56,9 +90,9 @@ String tr(String lang, String key) {
       'full_name': 'الاسم الكامل',
       'phone': 'رقم الهاتف',
       'neighborhood': 'الحي في الرباط',
-      'address': 'العنوان الدقيق (الشارع، رقم العمارة...)',
+      'address': 'العنوان الدقيق',
       'confirm_order': 'تأكيد الطلبية (الدفع عند الاستلام)',
-      'fill_err': 'يرجى ملء الاسم، الهاتف، الحي، والعنوان',
+      'fill_err': 'يرجى ملء جميع الخانات',
       'order_success': 'تم تسجيل طلبيتك بنجاح! رقم الطلب:',
       'orders_title': 'تتبع طلبياتي',
       'enter_phone': 'أدخل رقم هاتفك لعرض حالة طلبياتك',
@@ -71,21 +105,19 @@ String tr(String lang, String key) {
     },
     'fr': {
       'store_name': 'NAQAA STORE',
-      'tab_store': 'Boutique',
-      'tab_packs': 'Packs',
+      'sections': 'Rayons',
+      'brands': 'Marques',
+      'offers': 'Promos',
+      'tab_home': 'Accueil',
+      'tab_offers': 'Promos',
       'tab_cart': 'Panier',
       'tab_orders': 'Commandes',
-      'search_hint': 'Rechercher un produit ou pack...',
-      'cat_all': 'Tout',
-      'cat_packs': '🎁 Packs',
-      'cat_cleaning': '🧼 Nettoyage',
-      'cat_hair': '🧴 Cheveux',
-      'cat_body': '✨ Corps',
-      'add_to_cart': '+ Ajouter',
-      'added_msg': 'Ajouté au panier',
-      'instead_of': 'au lieu de',
+      'tab_contact': 'Contact',
+      'banner_tag': 'Livraison - Rabat',
+      'banner_title': 'Livraison Gratuite\nPacks Économiques\nPrix de Gros',
+      'unit_price': 'Prix unitaire / Kg',
       'no_products': 'Aucun produit disponible',
-      'cart_title': 'Votre Panier',
+      'added_msg': 'Ajouté au panier',
       'empty_cart': 'Votre panier est vide',
       'total': 'Total à payer',
       'free_delivery_note': '🚚 Livraison 100% Gratuite à Rabat • Paiement à la livraison',
@@ -94,7 +126,7 @@ String tr(String lang, String key) {
       'phone': 'Numéro de téléphone',
       'neighborhood': 'Quartier à Rabat',
       'address': 'Adresse exacte',
-      'confirm_order': 'Confirmer la commande (COD)',
+      'confirm_order': 'Confirmer la commande',
       'fill_err': 'Veuillez remplir tous les champs',
       'order_success': 'Commande confirmée ! N° :',
       'orders_title': 'Suivre mes commandes',
@@ -102,7 +134,7 @@ String tr(String lang, String key) {
       'search_btn': 'Rechercher',
       'no_orders': 'Aucune commande trouvée',
       'st_new': '🟡 En préparation',
-      'st_delivering': '🚚 En cours de livraison',
+      'st_delivering': '🚚 En cours',
       'st_delivered': '🟢 Livrée',
       'st_cancelled': '🔴 Annulée',
     }
