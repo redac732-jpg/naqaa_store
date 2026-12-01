@@ -72,7 +72,7 @@ class MainNavigationShell extends StatefulWidget {
 }
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
-  int _navIndex = 0; // 0: الرئيسية، 1: العروض، 2: السلة، 3: طلباتي، 4: تواصل معنا
+  int _navIndex = 0;
   String? _activeCatKey;
   String _activeCatTitle = '';
   List<dynamic> _products = [];
@@ -153,11 +153,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     }
     return sum;
   }
-
-      ),
-    );
-  }
-}
   Widget _buildContactTab() {
     return Center(
       child: Padding(
@@ -335,7 +330,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           children: [
             _buildNavItem(0, Icons.home_rounded, tr(widget.lang, 'tab_home')),
             _buildNavItem(1, Icons.local_offer_outlined, tr(widget.lang, 'tab_offers')),
-            // 🛒 زر السلة الدائري البارز في الوسط مع عداد أحمر
             Expanded(
               child: GestureDetector(
                 onTap: () => setState(() {
