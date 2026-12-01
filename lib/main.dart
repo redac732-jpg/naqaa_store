@@ -154,6 +154,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     return sum;
   }
   Widget _buildContactTab() {
+    final contactText = (_settings['contact_${widget.lang}'] ?? '').toString().trim().isNotEmpty
+        ? _settings['contact_${widget.lang}']
+        : 'الرباط - التوصيل المجاني لجميع الأحياء\nالهاتف / واتساب: 06.00.00.00.00';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -174,10 +178,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: kTextDark),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'الرباط - التوصيل المجاني لجميع الأحياء\nالهاتف / واتساب: 06.00.00.00.00',
+              Text(
+                contactText,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.5, color: kTextMuted, height: 1.6),
+                style: const TextStyle(fontSize: 13.5, color: kTextMuted, height: 1.6),
               ),
             ],
           ),
@@ -218,6 +222,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
 
   @override
   Widget build(BuildContext context) {
+    final storeName = (_settings['store_name_${widget.lang}'] ?? '').toString().trim().isNotEmpty
+        ? _settings['store_name_${widget.lang}']
+        : tr(widget.lang, 'store_name');
+
     Widget bodyContent;
     if (_activeCatKey != null) {
       bodyContent = CategoryProductsScreen(
@@ -277,9 +285,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           children: [
             const Icon(Icons.spa_outlined, color: Color(0xFFFDE68A), size: 22),
             const SizedBox(width: 8),
-            Text(
-              tr(widget.lang, 'store_name'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+            Flexible(
+              child: Text(
+                storeName,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+              ),
             ),
           ],
         ),
