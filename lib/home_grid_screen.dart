@@ -15,14 +15,20 @@ class HomeGridScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bannerTitle = settings['banner_title_$lang'] ?? tr(lang, 'banner_title');
-    final bannerTag = settings['delivery_badge_$lang'] ?? tr(lang, 'banner_tag');
+    final bannerTitle = (settings['banner_title_$lang'] ?? '').toString().trim().isNotEmpty
+        ? settings['banner_title_$lang']
+        : tr(lang, 'banner_title');
+    final bannerTag = (settings['delivery_badge_$lang'] ?? '').toString().trim().isNotEmpty
+        ? settings['delivery_badge_$lang']
+        : tr(lang, 'banner_tag');
+    final bannerImg = (settings['banner_img'] ?? '').toString().trim();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // 🎁 البانر الرئيسي (يقرا الصورة والكتابة من لوحة التحكم)
           Container(
             height: 165,
             padding: const EdgeInsets.all(16),
@@ -57,11 +63,7 @@ class HomeGridScreen extends StatelessWidget {
                         ),
                         child: Text(
                           bannerTag,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -79,29 +81,41 @@ class HomeGridScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Expanded(
+                Expanded(
                   flex: 2,
                   child: Center(
-                    child: Icon(
-                      Icons.cleaning_services_rounded,
-                      size: 86,
-                      color: Color(0xFFFDE68A),
-                    ),
+                    child: bannerImg.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              '$kBaseUrl/$bannerImg',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.cleaning_services_rounded,
+                                size: 86,
+                                color: Color(0xFFFDE68A),
+                              ),
+                            ),
+                          )
+                        : const Icon(
+                            Icons.cleaning_services_rounded,
+                            size: 86,
+                            color: Color(0xFFFDE68A),
+                          ),
                   ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 18),
           Text(
             tr(lang, 'sections'),
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: kTextDark,
-            ),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: kTextDark),
           ),
           const SizedBox(height: 12),
+
+          // 🗂️ شبكة الأقسام الستة (تقرا الأسماء والصور من لوحة التحكم)
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -114,9 +128,13 @@ class HomeGridScreen extends StatelessWidget {
             itemCount: kMainCategories.length,
             itemBuilder: (context, index) {
               final cat = kMainCategories[index];
-              final title = cat[lang] ?? cat['ar'];
+              final key = cat['key'] as String;
+              final customTitle = (settings['cat_${key}_$lang'] ?? '').toString().trim();
+              final title = customTitle.isNotEmpty ? customTitle : (cat[lang] ?? cat['ar']);
+              final customImg = (settings['cat_${key}_img'] ?? '').toString().trim();
+
               return InkWell(
-                onTap: () => onSelectCategory(cat['key'], title),
+                onTap: () => onSelectCategory(key, title),
                 borderRadius: BorderRadius.circular(14),
                 child: Column(
                   children: [
@@ -135,19 +153,15 @@ class HomeGridScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: kTealPrimary.withOpacity(0.08),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              cat['icon'] as IconData,
-                              size: 32,
-                              color: kTealPrimary,
-                            ),
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: customImg.isNotEmpty
+                              ? Image.network(
+                                  '$kBaseUrl/$customImg',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => _defaultIcon(cat['icon'] as IconData),
+                                )
+                              : _defaultIcon(cat['icon'] as IconData),
                         ),
                       ),
                     ),
@@ -157,11 +171,7 @@ class HomeGridScreen extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color: kTextDark,
-                      ),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: kTextDark),
                     ),
                   ],
                 ),
@@ -169,6 +179,19 @@ class HomeGridScreen extends StatelessWidget {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _defaultIcon(IconData icon) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: kTealPrimary.withOpacity(0.08),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 32, color: kTealPrimary),
       ),
     );
   }
