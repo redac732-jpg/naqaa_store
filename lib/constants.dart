@@ -10,7 +10,8 @@ const Color kTextDark = Color(0xFF0F172A);
 const Color kTextMuted = Color(0xFF64748B);
 
 // 🌐 رابط السيرفر المحلي (XAMPP)
-const String kBaseUrl = 'http://192.168.0';
+const String kBaseUrl = 'http://atwebpages.com';
+
 
 // 📍 أحياء مدينة الرباط للتوصيل المجاني
 const List<String> kRabatNeighborhoods = [
