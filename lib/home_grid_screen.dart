@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'constants.dart';
 
-class HomeGridScreen extends StatelessWidget {
+class HomeGridScreen extends StatefulWidget {
   final String lang;
   final Map<String, dynamic> settings;
   final Function(String catKey, String catTitle) onSelectCategory;
@@ -14,108 +15,125 @@ class HomeGridScreen extends StatelessWidget {
   });
 
   @override
+  State<HomeGridScreen> createState() => _HomeGridScreenState();
+}
+
+class _HomeGridScreenState extends State<HomeGridScreen> {
+  final PageController _pageController = PageController();
+  int _currentBanner = 0;
+  Timer? _timer;
+
+  static const Map<String, String> _imgHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+    'Referer': '$kBaseUrl/',
+  };
+
+  List<String> get _bannerImages {
+    final imgs = <String>[];
+    for (final key in ['banner_img_1', 'banner_img_2', 'banner_img_3', 'banner_img']) {
+      final val = (widget.settings[key] ?? '').toString().trim();
+      if (val.isNotEmpty) imgs.add(val);
+    }
+    return imgs;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      final count = _bannerImages.length;
+      if (count > 1 && _pageController.hasClients) {
+        final next = (_currentBanner + 1) % count;
+        _pageController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bannerTitle = (settings['banner_title_$lang'] ?? '').toString().trim().isNotEmpty
-        ? settings['banner_title_$lang']
-        : tr(lang, 'banner_title');
-    final bannerTag = (settings['delivery_badge_$lang'] ?? '').toString().trim().isNotEmpty
-        ? settings['delivery_badge_$lang']
-        : tr(lang, 'banner_tag');
-    final bannerImg = (settings['banner_img'] ?? '').toString().trim();
+    final images = _bannerImages;
+    final bannerTitle = (widget.settings['banner_title_${widget.lang}'] ?? '').toString().trim().isNotEmpty
+        ? widget.settings['banner_title_${widget.lang}']
+        : tr(widget.lang, 'banner_title');
+    final bannerTag = (widget.settings['delivery_badge_${widget.lang}'] ?? '').toString().trim().isNotEmpty
+        ? widget.settings['delivery_badge_${widget.lang}']
+        : tr(widget.lang, 'banner_tag');
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 🎁 البانر الرئيسي (يقرا الصورة والكتابة من لوحة التحكم)
-          Container(
-            height: 165,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [kTealDark, kTealPrimary, Color(0xFF2DD4BF)],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: kTealPrimary.withOpacity(0.25),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+          // 🎁 البانر المتحرك (3 صور بمقاس البانر كامل)
+          SizedBox(
+            height: 170,
+            child: images.isEmpty
+                ? _buildFallbackBanner(bannerTag, bannerTitle)
+                : Stack(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.22),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          bannerTag,
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        bannerTitle,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          height: 1.25,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: images.length,
+                          onPageChanged: (i) => setState(() => _currentBanner = i),
+                          itemBuilder: (context, index) {
+                            return Image.network(
+                              '$kBaseUrl/${images[index]}',
+                              headers: _imgHeaders,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => _buildFallbackBanner(bannerTag, bannerTitle),
+                            );
+                          },
                         ),
                       ),
+                      if (images.length > 1)
+                        Positioned(
+                          bottom: 10,
+                          left: 0,
+                          right: 0,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(images.length, (i) {
+                              final active = _currentBanner == i;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: active ? 18 : 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: active ? kGoldAccent : Colors.white.withOpacity(0.75),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
                     ],
                   ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Center(
-                    child: bannerImg.isNotEmpty
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              '$kBaseUrl/$bannerImg',
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.cleaning_services_rounded,
-                                size: 86,
-                                color: Color(0xFFFDE68A),
-                              ),
-                            ),
-                          )
-                        : const Icon(
-                            Icons.cleaning_services_rounded,
-                            size: 86,
-                            color: Color(0xFFFDE68A),
-                          ),
-                  ),
-                ),
-              ],
-            ),
           ),
 
           const SizedBox(height: 18),
           Text(
-            tr(lang, 'sections'),
+            tr(widget.lang, 'sections'),
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: kTextDark),
           ),
           const SizedBox(height: 12),
 
-          // 🗂️ شبكة الأقسام الستة (تقرا الأسماء والصور من لوحة التحكم)
+          // 🗂️ شبكة الأقسام التسعة (3×3)
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -129,12 +147,12 @@ class HomeGridScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final cat = kMainCategories[index];
               final key = cat['key'] as String;
-              final customTitle = (settings['cat_${key}_$lang'] ?? '').toString().trim();
-              final title = customTitle.isNotEmpty ? customTitle : (cat[lang] ?? cat['ar']);
-              final customImg = (settings['cat_${key}_img'] ?? '').toString().trim();
+              final customTitle = (widget.settings['cat_${key}_${widget.lang}'] ?? '').toString().trim();
+              final title = customTitle.isNotEmpty ? customTitle : (cat[widget.lang] ?? cat['ar']);
+              final customImg = (widget.settings['cat_${key}_img'] ?? '').toString().trim();
 
               return InkWell(
-                onTap: () => onSelectCategory(key, title),
+                onTap: () => widget.onSelectCategory(key, title),
                 borderRadius: BorderRadius.circular(14),
                 child: Column(
                   children: [
@@ -158,6 +176,7 @@ class HomeGridScreen extends StatelessWidget {
                           child: customImg.isNotEmpty
                               ? Image.network(
                                   '$kBaseUrl/$customImg',
+                                  headers: _imgHeaders,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => _defaultIcon(cat['icon'] as IconData),
                                 )
@@ -183,14 +202,49 @@ class HomeGridScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildFallbackBanner(String tag, String title) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [kTealDark, kTealPrimary, Color(0xFF2DD4BF)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.22), borderRadius: BorderRadius.circular(20)),
+                  child: Text(tag, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 8),
+                Text(title, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900, height: 1.25)),
+              ],
+            ),
+          ),
+          const Expanded(
+            flex: 2,
+            child: Center(child: Icon(Icons.cleaning_services_rounded, size: 86, color: Color(0xFFFDE68A))),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _defaultIcon(IconData icon) {
     return Center(
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: kTealPrimary.withOpacity(0.08),
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: kTealPrimary.withOpacity(0.08), shape: BoxShape.circle),
         child: Icon(icon, size: 32, color: kTealPrimary),
       ),
     );
