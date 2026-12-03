@@ -135,7 +135,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
             ],
           ),
         ),
-        // 🏷️ أزرار التصنيفات الفرعية (إن وجدت)
+        // 🏷️ أزرار التصنيفات الفرعية
         if (subCats.isNotEmpty)
           Container(
             height: 46,
@@ -238,7 +238,7 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
                                   child: Center(
                                     child: imgUrl.isNotEmpty
                                         ? Image.network(
-                                            '$kBaseUrl/$imgUrl',
+                                            resolveImageUrl(imgUrl),
                                             headers: _imgHeaders,
                                             fit: BoxFit.contain,
                                             errorBuilder: (_, __, ___) => const Icon(
