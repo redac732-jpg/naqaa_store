@@ -23,11 +23,6 @@ class _HomeGridScreenState extends State<HomeGridScreen> {
   int _currentBanner = 0;
   Timer? _timer;
 
-  static const Map<String, String> _imgHeaders = {
-    'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-    'Referer': '$kBaseUrl/',
-  };
-
   List<String> get _bannerImages {
     final imgs = <String>[];
     for (final key in ['banner_img_1', 'banner_img_2', 'banner_img_3', 'banner_img']) {
@@ -90,8 +85,7 @@ class _HomeGridScreenState extends State<HomeGridScreen> {
                           onPageChanged: (i) => setState(() => _currentBanner = i),
                           itemBuilder: (context, index) {
                             return Image.network(
-                              '$kBaseUrl/${images[index]}',
-                              headers: _imgHeaders,
+                              resolveImageUrl(images[index]),
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
@@ -133,7 +127,7 @@ class _HomeGridScreenState extends State<HomeGridScreen> {
           ),
           const SizedBox(height: 12),
 
-          // 🗂️ شبكة الأقسام التسعة (3×3)
+          // 🗂️ شبكة الأقسام الستة
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -175,8 +169,7 @@ class _HomeGridScreenState extends State<HomeGridScreen> {
                           borderRadius: BorderRadius.circular(13),
                           child: customImg.isNotEmpty
                               ? Image.network(
-                                  '$kBaseUrl/$customImg',
-                                  headers: _imgHeaders,
+                                  resolveImageUrl(customImg),
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => _defaultIcon(cat['icon'] as IconData),
                                 )
