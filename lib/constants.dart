@@ -142,3 +142,12 @@ String tr(String lang, String key) {
   };
   return dict[lang]?[key] ?? dict['ar']![key]!;
 }
+// 🔗 دالة إضافة متغير للرابط لتجاوز حماية الاستضافة وإظهار الصور فوراً
+String resolveImageUrl(String rawPath) {
+  final clean = rawPath.trim();
+  if (clean.isEmpty) return '';
+  final base = (clean.startsWith('http://') || clean.startsWith('https://'))
+      ? clean
+      : '$kBaseUrl/$clean';
+  return '$base?v=${DateTime.now().millisecondsSinceEpoch}';
+}
