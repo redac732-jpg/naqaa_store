@@ -33,340 +33,294 @@ class _CategoryProductsScreenState extends State<CategoryProductsScreen> {
   String _selectedSubCat = 'all';
   String _selectedBrand = '';
 
-  List<dynamic> get _filteredItems {
+  static const Map<String, String> _imgHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+    'Referer': '$kBaseUrl/',
+  };
+
+  List<dynamic> get _filteredProducts {
     return widget.allProducts.where((p) {
-      if (widget.categoryKey != 'offers' && p['category'] != widget.categoryKey) {
-        return false;
-      }
+      final cat = (p['category'] ?? '').toString();
+      final nameAr = (p['name_ar'] ?? '').toString().toLowerCase();
+      final nameFr = (p['name_fr'] ?? '').toString().toLowerCase();
+      final descAr = (p['desc_ar'] ?? '').toString().toLowerCase();
+      final descFr = (p['desc_fr'] ?? '').toString().toLowerCase();
+      final badge = (p['badge_text'] ?? '').toString().trim();
+      final oldPrice = double.tryParse((p['old_price'] ?? '0').toString()) ?? 0;
+
       if (widget.categoryKey == 'offers') {
-        final oldP = p['old_price'];
-        if (oldP == null || oldP.toString().isEmpty) return false;
+        if (oldPrice <= 0 && badge.isEmpty && cat != 'packs') return false;
+      } else {
+        if (cat != widget.categoryKey) return false;
       }
+
       if (_selectedBrand.isNotEmpty) {
-        final name = (p['name_ar'] ?? '').toString().toLowerCase();
-        final nameFr = (p['name_fr'] ?? '').toString().toLowerCase();
-        if (!name.contains(_selectedBrand.toLowerCase()) &&
-            !nameFr.contains(_selectedBrand.toLowerCase())) {
+        final b = _selectedBrand.toLowerCase();
+        if (!nameAr.contains(b) && !nameFr.contains(b) && !descAr.contains(b) && !descFr.contains(b)) {
           return false;
         }
       }
+
+      if (_selectedSubCat != 'all') {
+        final combined = '$nameAr $nameFr $descAr $descFr';
+        if (_selectedSubCat == 'powder' && !combined.contains('مسحوق') && !combined.contains('poudre')) return false;
+        if (_selectedSubCat == 'liquid' && !combined.contains('سائل') && !combined.contains('liquide')) return false;
+        if (_selectedSubCat == 'softener' && !combined.contains('منعم') && !combined.contains('adoucissant')) return false;
+        if (_selectedSubCat == 'floor' && !combined.contains('أرض') && !combined.contains('sol')) return false;
+        if (_selectedSubCat == 'dishes' && !combined.contains('أواني') && !combined.contains('vaisselle')) return false;
+        if (_selectedSubCat == 'bleach' && !combined.contains('جافيل') && !combined.contains('javel')) return false;
+        if (_selectedSubCat == 'shower' && !combined.contains('دوش') && !combined.contains('صابون') && !combined.contains('douche')) return false;
+        if (_selectedSubCat == 'scrub' && !combined.contains('مقشر') && !combined.contains('كريم') && !combined.contains('gommage')) return false;
+        if (_selectedSubCat == 'deo' && !combined.contains('مزيل') && !combined.contains('déodorant')) return false;
+        if (_selectedSubCat == 'shampoo' && !combined.contains('شامبو') && !combined.contains('shampoing')) return false;
+        if (_selectedSubCat == 'mask' && !combined.contains('ماسك') && !combined.contains('بلسم') && !combined.contains('masque')) return false;
+        if (_selectedSubCat == 'oils' && !combined.contains('زيت') && !combined.contains('سيروم') && !combined.contains('huile')) return false;
+      }
+
       return true;
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final items = _filteredItems;
-    final subCats = kSubCategories[widget.categoryKey] ??
-        [
-          {'key': 'all', 'ar': 'الكل', 'fr': 'Tout'},
-        ];
+    final subCats = kSubCategories[widget.categoryKey] ?? [];
+    final items = _filteredProducts;
 
-    return Stack(
+    return Column(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 🔙 شريط عنوان القسم وزر الرجوع
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: kTextDark),
-                    onPressed: widget.onBack,
+        // 🔙 شريط عنوان القسم والعودة
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(bottom: BorderSide(color: kBorderColor)),
+          ),
+          child: Row(
+            children: [
+              InkWell(
+                onTap: widget.onBack,
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: kBgLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: kBorderColor),
                   ),
-                  Text(
-                    widget.categoryTitle,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: kTextDark),
+                  child: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: kTextDark),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  widget.categoryTitle,
+                  style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900, color: kTextDark),
+                ),
+              ),
+              if (widget.cartCount > 0)
+                InkWell(
+                  onTap: widget.onOpenCart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: kTealPrimary,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${widget.cartTotal.toStringAsFixed(0)} DH (${widget.cartCount})',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
                   ),
-                ],
-              ),
-            ),
-
-            // 🏷️ شريط التصنيفات الفرعية (Tabs / Pills)
-            Container(
-              color: Colors.white,
-              height: 44,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: subCats.length,
-                itemBuilder: (ctx, i) {
-                  final sc = subCats[i];
-                  final isSel = _selectedSubCat == sc['key'];
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        sc[widget.lang] ?? sc['ar']!,
-                        style: TextStyle(
-                          color: isSel ? Colors.white : kTextDark,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      selected: isSel,
-                      selectedColor: kTealPrimary,
-                      backgroundColor: kBgLight,
-                      side: BorderSide(color: isSel ? kTealPrimary : kBorderColor),
-                      onSelected: (_) => setState(() => _selectedSubCat = sc['key']!),
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            // 🏭 قسم "الماركات" (Brands) بنفس الشكل المطلوب
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-              child: Text(
-                tr(widget.lang, 'brands'),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: kTextDark),
-              ),
-            ),
-            SizedBox(
-              height: 46,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: kBrandsList.length,
-                itemBuilder: (ctx, i) {
-                  final brand = kBrandsList[i];
-                  final isSel = _selectedBrand == brand;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedBrand = isSel ? '' : brand),
-                    child: Container(
-                      margin: const EdgeInsets.only(left: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSel ? kTealPrimary.withOpacity(0.12) : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSel ? kTealPrimary : kBorderColor,
-                          width: isSel ? 1.5 : 1,
-                        ),
-                      ),
-                      child: Text(
-                        brand,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12.5,
-                          color: isSel ? kTealPrimary : kTextDark,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            // 🛍️ شبكة بطاقات المنتجات (بنفس الشكل: شارة تخفيض الفوق + سعرين + زر + دائري)
-            Expanded(
-              child: items.isEmpty
-                  ? Center(
-                      child: Text(
-                        tr(widget.lang, 'no_products'),
-                        style: const TextStyle(color: kTextMuted, fontSize: 14),
-                      ),
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 85),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 0.66,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                      ),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final p = items[index];
-                        final name = p['name_${widget.lang}'] ?? p['name_ar'] ?? '';
-                        final badge = (p['badge_text'] ?? '').toString().trim();
-                        final oldPrice = p['old_price'];
-                        final imgUrl = '$kBaseUrl/${p['image_url']}';
-
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: kBorderColor),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: Stack(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
-                                      child: Image.network(
-                                        imgUrl,
-                                        width: double.infinity,
-                                        height: double.infinity,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => Container(
-                                          color: kBgLight,
-                                          child: const Center(
-                                            child: Icon(Icons.inventory_2_outlined, size: 36, color: kTextMuted),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    if (badge.isNotEmpty)
-                                      Positioned(
-                                        top: 8,
-                                        right: 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                          decoration: BoxDecoration(
-                                            color: kTealPrimary,
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                          child: Text(
-                                            badge,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                        color: kTextDark,
-                                        height: 1.2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      tr(widget.lang, 'unit_price'),
-                                      style: const TextStyle(fontSize: 10.5, color: kTextMuted),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '${p['price']} د.م',
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 14.5,
-                                                color: kTealPrimary,
-                                              ),
-                                            ),
-                                            if (oldPrice != null && oldPrice.toString().isNotEmpty)
-                                              Text(
-                                                '$oldPrice د.م',
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  color: kTextMuted,
-                                                  decoration: TextDecoration.lineThrough,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        InkWell(
-                                          onTap: () => widget.onAddToCart(p),
-                                          borderRadius: BorderRadius.circular(20),
-                                          child: Container(
-                                            width: 34,
-                                            height: 34,
-                                            decoration: const BoxDecoration(
-                                              color: kTealPrimary,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const Icon(Icons.add, color: Colors.white, size: 20),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
-        // 🛒 شريط المجموع المباشر العائم في الأسفل (يظهر بمجرد إضافة منتج للسلة)
-        if (widget.cartCount > 0)
-          Positioned(
-            bottom: 12,
-            left: 14,
-            right: 14,
-            child: GestureDetector(
-              onTap: widget.onOpenCart,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: kTealPrimary, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: kTealPrimary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.shopping_cart_outlined, color: Colors.white, size: 18),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '${widget.cartCount} ${tr(widget.lang, 'tab_cart')}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: kTextDark),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '${widget.cartTotal.toStringAsFixed(2)} د.م',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        color: kTealPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+        // 🏷️ أزرار التصنيفات الفرعية (إن وجدت)
+        if (subCats.isNotEmpty)
+          Container(
+            height: 46,
+            color: Colors.white,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              itemCount: subCats.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final sc = subCats[index];
+                final isSelected = _selectedSubCat == sc['key'];
+                return ChoiceChip(
+                  label: Text(sc[widget.lang] ?? sc['ar']!),
+                  selected: isSelected,
+                  onSelected: (_) => setState(() => _selectedSubCat = sc['key']!),
+                  selectedColor: kTealPrimary,
+                  backgroundColor: kBgLight,
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? Colors.white : kTextDark,
+                  ),
+                );
+              },
             ),
           ),
+
+        // 🏭 شريط الفلترة السريعة بالماركات
+        Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: kBrandsList.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 6),
+            itemBuilder: (context, index) {
+              final brand = kBrandsList[index];
+              final active = _selectedBrand == brand;
+              return FilterChip(
+                label: Text(brand),
+                selected: active,
+                onSelected: (val) => setState(() => _selectedBrand = val ? brand : ''),
+                selectedColor: kGoldAccent,
+                backgroundColor: Colors.white,
+                checkmarkColor: Colors.white,
+                labelStyle: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: active ? Colors.white : kTextMuted,
+                ),
+              );
+            },
+          ),
+        ),
+
+        // 📦 شبكة المنتجات
+        Expanded(
+          child: items.isEmpty
+              ? Center(
+                  child: Text(
+                    tr(widget.lang, 'no_products'),
+                    style: const TextStyle(color: kTextMuted, fontSize: 14),
+                  ),
+                )
+              : GridView.builder(
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.70,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final p = Map<String, dynamic>.from(items[index]);
+                    final name = widget.lang == 'fr' && (p['name_fr'] ?? '').toString().isNotEmpty
+                        ? p['name_fr']
+                        : p['name_ar'];
+                    final imgUrl = (p['image_url'] ?? '').toString().trim();
+                    final price = double.tryParse(p['price'].toString()) ?? 0;
+                    final oldPrice = double.tryParse((p['old_price'] ?? '0').toString()) ?? 0;
+                    final badge = (p['badge_text'] ?? '').toString().trim();
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: kBorderColor),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: Stack(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: Center(
+                                    child: imgUrl.isNotEmpty
+                                        ? Image.network(
+                                            '$kBaseUrl/$imgUrl',
+                                            headers: _imgHeaders,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (_, __, ___) => const Icon(
+                                              Icons.cleaning_services_outlined,
+                                              size: 46,
+                                              color: kTextMuted,
+                                            ),
+                                          )
+                                        : const Icon(Icons.cleaning_services_outlined, size: 46, color: kTextMuted),
+                                  ),
+                                ),
+                                if (badge.isNotEmpty)
+                                  Positioned(
+                                    top: 8,
+                                    right: 8,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: kGoldAccent,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        badge,
+                                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: kTextDark, height: 1.2),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${price.toStringAsFixed(0)} DH',
+                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: kTealPrimary),
+                                    ),
+                                    if (oldPrice > price) ...[
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '${oldPrice.toStringAsFixed(0)}',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: kTextMuted,
+                                          decoration: TextDecoration.lineThrough,
+                                        ),
+                                      ),
+                                    ],
+                                    const Spacer(),
+                                    InkWell(
+                                      onTap: () => widget.onAddToCart(p),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: kTealPrimary,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 18),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ),
       ],
     );
   }
